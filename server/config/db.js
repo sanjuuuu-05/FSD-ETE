@@ -4,6 +4,9 @@ import mongoose from 'mongoose';
  * Connect to MongoDB using MONGODB_URI from environment or local default.
  */
 export async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
+  }
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ete_spotify';
   try {
     const conn = await mongoose.connect(uri);
