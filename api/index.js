@@ -6,6 +6,15 @@ let initPromise = null;
 
 export default async function handler(req, res) {
   try {
+    // Restore original /api/... path from Vercel's ?__path=$1 rewrite
+    const urlObj = new URL(req.url, 'http://localhost');
+    const pathParam = urlObj.searchParams.get('__path');
+    if (pathParam !== null) {
+      urlObj.searchParams.delete('__path');
+      const qs = urlObj.searchParams.toString();
+      req.url = `/api/${pathParam}${qs ? `?${qs}` : ''}`;
+    }
+
     if (!initPromise) {
       initPromise = (async () => {
         await connectDB();
@@ -22,4 +31,3 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message || 'Database connection failed' });
   }
 }
-
