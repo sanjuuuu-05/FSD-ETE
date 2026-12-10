@@ -21,6 +21,11 @@ app.use('/api/home', homeRoutes);
 app.use('/api/library', libraryRoutes);
 app.use('/api/media', mediaRoutes);
 
+// API 404 handler for diagnostics
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
+});
+
 // Global error handler
 app.use((err, req, res, _next) => {
   console.error('[Server Error]', err);
